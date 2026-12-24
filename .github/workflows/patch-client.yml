@@ -31,7 +31,9 @@ jobs:
           $setupAsset = $up.assets | Where-Object { $_.name -match '^sakuramedia-windows-.+-setup.*\.exe$' } | Select-Object -First 1
           if (-not $setupAsset) { throw "no windows setup asset in upstream $($up.tag_name)" }
           $librel = gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" | ConvertFrom-Json |
-            Where-Object { $_.tag_name -like 'libmpv-*' } | Select-Object -First 1
+            Where-Object { $_.tag_name -like 'libmpv-*' } |
+            Sort-Object -Property @{ Expression = { [datetime]$_.published_at }; Descending = $true } |
+            Select-Object -First 1
           if (-not $librel) { throw "no libmpv-* release found in $env:GITHUB_REPOSITORY" }
           $mpvTag = $librel.tag_name
           $ver = ""
