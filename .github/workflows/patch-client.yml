@@ -30,8 +30,10 @@ jobs:
           $up = gh api repos/tinypinglite/sakuramedia/releases/latest | ConvertFrom-Json
           $setupAsset = $up.assets | Where-Object { $_.name -match '^sakuramedia-windows-.+-setup.*\.exe$' } | Select-Object -First 1
           if (-not $setupAsset) { throw "no windows setup asset in upstream $($up.tag_name)" }
-          $librel = gh release view -R "$env:GITHUB_REPOSITORY" --json tagName | ConvertFrom-Json
-          $mpvTag = $librel.tagName
+          $librel = gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" | ConvertFrom-Json |
+            Where-Object { $_.tag_name -like 'libmpv-*' } | Select-Object -First 1
+          if (-not $librel) { throw "no libmpv-* release found in $env:GITHUB_REPOSITORY" }
+          $mpvTag = $librel.tag_name
           $ver = ""
           if ($setupAsset.name -match '(v[\d.]+)') { $ver = $Matches.1 }
           $tag = "client-$ver-mpv-$($mpvTag -replace '^libmpv-','')"
